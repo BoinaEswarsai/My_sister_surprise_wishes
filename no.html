@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>😢 Oops! Please say YES!</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .no-wrap {
+            position: relative; z-index: 10;
+            display: flex; flex-direction: column;
+            justify-content: center; align-items: center;
+            min-height: 100vh; padding: 20px;
+        }
+        .no-card {
+            background: rgba(255, 255, 255, 0.07);
+            backdrop-filter: blur(25px);
+            border: 1px solid rgba(255, 64, 96, 0.3);
+            border-radius: 35px;
+            padding: 55px 50px 45px;
+            text-align: center;
+            box-shadow: 0 0 80px rgba(255, 64, 96, 0.12), 0 0 150px rgba(156, 39, 176, 0.08);
+            max-width: 560px; width: 100%;
+            animation: shake-appear 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+        @keyframes shake-appear {
+            0% { opacity:0; transform: translateX(-30px); }
+            30% { transform: translateX(20px); }
+            60% { transform: translateX(-10px); }
+            80% { transform: translateX(5px); }
+            100% { opacity:1; transform: translateX(0); }
+        }
+        .sad-emoji {
+            font-size: 5.5rem; display: block;
+            margin-bottom: 10px;
+            animation: cry 2s ease-in-out infinite;
+            filter: drop-shadow(0 0 15px rgba(255, 64, 96, 0.4));
+        }
+        @keyframes cry {
+            0%, 100% { transform: rotate(-5deg); }
+            50% { transform: rotate(5deg) scale(1.05); }
+        }
+        .no-title {
+            font-family: 'Dancing Script', cursive;
+            font-size: 2.6rem; font-weight: 700;
+            background: linear-gradient(135deg, #ff4060, #ff9a9e, #ffd700);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            background-clip: text; margin-bottom: 15px;
+        }
+        .no-msg {
+            font-size: 1.05rem; color: rgba(255,255,255,0.75);
+            line-height: 1.8; margin-bottom: 30px;
+        }
+        .btn-back {
+            padding: 15px 50px;
+            background: linear-gradient(135deg, #ffc107, #ff9800);
+            color: white; border: none; border-radius: 50px;
+            font-family: 'Poppins', sans-serif;
+            font-weight: 700; font-size: 1.1rem;
+            cursor: pointer; letter-spacing: 1px; text-transform: uppercase;
+            box-shadow: 0 10px 35px rgba(255, 152, 0, 0.4);
+            transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+            display: inline-block;
+        }
+        .btn-back:hover {
+            transform: scale(1.1) translateY(-4px);
+            box-shadow: 0 20px 45px rgba(255, 152, 0, 0.6);
+        }
+        .tear {
+            position: fixed; top: 0; pointer-events: none; z-index: 1;
+            animation: fall-tear linear infinite;
+            font-size: 1.5rem; opacity: 0;
+        }
+        @keyframes fall-tear {
+            0% { opacity:0; transform: translateY(-5vh); }
+            10% { opacity:0.7; }
+            90% { opacity:0.5; }
+            100% { opacity:0; transform: translateY(105vh); }
+        }
+    </style>
+</head>
+<body>
+<div class="no-wrap">
+    <div class="no-card">
+        <span class="sad-emoji">😢</span>
+        <h1 class="no-title">Aww, Please Say YES!</h1>
+        <p class="no-msg">
+            Your surprise is waiting with so much love! 💔<br>
+            Harika, don't break your brother's heart...<br>
+            Go back and click YES! Something magical awaits you! 🎁✨
+        </p>
+        <a href="harika.html">
+            <button class="btn-back">💛 Go Back & Say YES!</button>
+        </a>
+    </div>
+</div>
+
+<script>
+// Falling tears
+const tearEmojis = ['💧','😢','💦','😭'];
+function spawnTear() {
+    const el = document.createElement('span');
+    el.className = 'tear';
+    el.textContent = tearEmojis[Math.floor(Math.random()*tearEmojis.length)];
+    el.style.left = Math.random() * 95 + 'vw';
+    el.style.animationDuration = (Math.random() * 4 + 3) + 's';
+    el.style.animationDelay = Math.random() * 2 + 's';
+    el.style.fontSize = (Math.random() * 1.2 + 0.8) + 'rem';
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 8000);
+}
+setInterval(spawnTear, 400);
+for(let i=0;i<5;i++) setTimeout(spawnTear, i*150);
+</script>
+</body>
+</html>
