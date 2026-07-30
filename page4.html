@@ -32,8 +32,8 @@
             background: rgba(255,255,255,0.07);
             backdrop-filter: blur(25px);
             border: 1px solid rgba(255, 215, 0, 0.3);
-            border-radius: 35px;
-            padding: 55px 45px 45px;
+            border-radius: 30px;
+            padding: 35px 28px 35px;
             text-align: center;
             box-shadow:
                 0 0 100px rgba(255, 215, 0, 0.18),
@@ -64,13 +64,13 @@
         /* Big wish text */
         .wish-big {
             font-family: 'Pacifico', cursive;
-            font-size: 3.2rem;
+            font-size: 2.6rem;
             background: linear-gradient(135deg, #ffd700, #ff6eb4, #c77dff, #ffd700);
             background-size: 300% 300%;
             -webkit-background-clip: text; -webkit-text-fill-color: transparent;
             background-clip: text;
             animation: gradient-shift 3s ease infinite, wish-pulse 2s ease-in-out infinite;
-            display: block; margin-bottom: 5px;
+            display: block; margin-bottom: 4px;
             filter: drop-shadow(0 0 25px rgba(255,215,0,0.4));
         }
         @keyframes gradient-shift {
@@ -83,10 +83,10 @@
         }
         .wish-name {
             font-family: 'Dancing Script', cursive;
-            font-size: 3rem; color: #ffd700; font-weight:700;
+            font-size: 2.4rem; color: #ffd700; font-weight:700;
             filter: drop-shadow(0 0 20px rgba(255,215,0,0.7));
             animation: name-glow 2s ease-in-out infinite;
-            display:block; margin-bottom: 25px;
+            display:block; margin-bottom: 18px;
         }
         @keyframes name-glow {
             0%,100% { filter: drop-shadow(0 0 12px rgba(255,215,0,0.5)); }
@@ -95,7 +95,7 @@
 
         /* Candles row */
         .candles {
-            font-size:2.5rem; letter-spacing:10px; margin-bottom:20px;
+            font-size:2rem; letter-spacing:6px; margin-bottom:15px;
             animation: candle-flicker 1.5s ease-in-out infinite;
         }
         @keyframes candle-flicker {
@@ -116,16 +116,16 @@
         .wishes-grid {
             display: grid;
             grid-template-columns: 1fr 1fr;
-            gap: 14px;
-            margin: 25px 0;
+            gap: 10px;
+            margin: 18px 0;
             text-align: left;
         }
         .wish-item {
             background: rgba(255,215,0,0.08);
             border: 1px solid rgba(255,215,0,0.2);
-            border-radius: 15px;
-            padding: 14px 18px;
-            font-size: 0.95rem;
+            border-radius: 12px;
+            padding: 11px 13px;
+            font-size: 0.88rem;
             color: rgba(255,255,255,0.85);
             animation: wish-pop 0.5s ease both;
         }
@@ -151,8 +151,9 @@
         }
         .from-line {
             font-family:'Dancing Script',cursive;
-            font-size:1.6rem; color:#ff6eb4; font-weight:600;
+            font-size:1.4rem; color:#ff6eb4; font-weight:600;
             filter: drop-shadow(0 0 10px rgba(255,110,180,0.5));
+            word-break: break-word;
         }
         .brother-tag {
             font-size:0.9rem; color:rgba(255,255,255,0.55); margin-top:6px;
@@ -161,16 +162,17 @@
 
         /* Restart button */
         .btn-restart {
-            padding: 16px 55px;
+            padding: 15px 50px;
             background: linear-gradient(135deg, #ffd700, #ff6eb4, #c77dff);
             background-size: 200% 200%;
             color: white; border: none; border-radius: 50px;
             font-family: 'Poppins', sans-serif;
-            font-weight: 700; font-size: 1.15rem;
+            font-weight: 700; font-size: 1.05rem;
             cursor: pointer; letter-spacing: 1px; text-transform: uppercase;
             box-shadow: 0 12px 40px rgba(255, 110, 180, 0.5);
             transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
-            display: inline-block; margin-top:25px;
+            display: inline-flex; align-items: center; justify-content: center;
+            white-space: nowrap; line-height: 1; margin-top: 25px;
             animation: gradient-shift 4s ease infinite;
         }
         .btn-restart:hover {
@@ -191,11 +193,24 @@
             100% { transform:translateY(-10vh) rotate(20deg); opacity:0; }
         }
 
-        @media(max-width:600px) {
-            .wish-big { font-size:2.2rem; }
-            .wish-name { font-size:2.2rem; }
-            .wishes-grid { grid-template-columns:1fr; }
-            .candles { font-size:1.8rem; letter-spacing:5px; }
+        @media(max-width: 600px) {
+            .wish-big { font-size: 2rem; }
+            .wish-name { font-size: 1.9rem; }
+            .wishes-grid { grid-template-columns:1fr; gap: 8px; }
+            .candles { font-size: 1.6rem; letter-spacing:4px; }
+            .love-msg { font-size: 0.9rem; line-height: 1.7; }
+            .from-line { font-size: 1.2rem; }
+            .p4-wrap { padding: 18px 14px 40px; }
+            .final-card { padding: 28px 18px 28px; border-radius: 22px; }
+            .btn-restart { padding: 13px 35px; font-size: 1rem; }
+            .wish-item { font-size: 0.85rem; padding: 10px 12px; }
+            .w-icon { font-size: 1.2rem; margin-right: 6px; }
+        }
+        @media(max-width: 380px) {
+            .wish-big { font-size: 1.7rem; }
+            .wish-name { font-size: 1.6rem; }
+            .from-line { font-size: 1.05rem; }
+            .final-card { padding: 22px 14px 22px; }
         }
     </style>
 </head>
@@ -210,6 +225,7 @@
         <div class="dot done"></div>
         <div class="dot done"></div>
         <div class="dot active"></div>
+        <div class="dot"></div>
     </div>
 
     <div class="final-card">
@@ -256,8 +272,8 @@
         </div>
 
         <!-- Restart button -->
-        <a href="index.html">
-            <button class="btn-restart">🎉 Play Again!</button>
+        <a href="page5.html">
+            <button class="btn-restart">🕯️ Next Surprise →</button>
         </a>
     </div>
 </div>

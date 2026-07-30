@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎉 A Special Surprise for Harika! 🎉</title>
+    <meta name="description" content="A magical birthday surprise made with love for Harika!">
+    <link rel="stylesheet" href="style.css">
+    <style>
+        body { background: radial-gradient(ellipse at 20% 30%, #1a0033 0%, #0d0015 40%, #000820 100%); }
+
+        .harika-wrap {
+            position: relative;
+            z-index: 10;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .top-label {
+            font-family: 'Poppins', sans-serif;
+            font-size: 0.9rem;
+            color: rgba(255,255,255,0.5);
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            margin-bottom: 15px;
+            animation: fade-in 1s 0.3s both;
+        }
+
+        @keyframes fade-in {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .question-card {
+            background: rgba(255, 255, 255, 0.07);
+            backdrop-filter: blur(25px);
+            -webkit-backdrop-filter: blur(25px);
+            border: 1px solid rgba(255, 110, 180, 0.3);
+            border-radius: 30px;
+            padding: 40px 30px 35px;
+            text-align: center;
+            box-shadow:
+                0 0 60px rgba(255, 110, 180, 0.15),
+                0 0 120px rgba(156, 39, 176, 0.1),
+                inset 0 1px 0 rgba(255, 255, 255, 0.15);
+            max-width: 600px;
+            width: 100%;
+            animation: card-appear 0.9s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+            position: relative;
+            overflow: hidden;
+        }
+
+        @keyframes card-appear {
+            from { opacity: 0; transform: scale(0.7) translateY(40px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+
+        .question-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, transparent, #ff6eb4, #ffd700, #c77dff, transparent);
+            animation: shimmer-line 3s linear infinite;
+        }
+
+        @keyframes shimmer-line {
+            0% { background-position: -200% 0; }
+            100% { background-position: 200% 0; }
+        }
+
+        .gift-icon {
+            font-size: 4rem;
+            display: block;
+            margin-bottom: 10px;
+            animation: wiggle 2s ease-in-out infinite;
+            filter: drop-shadow(0 0 20px rgba(255, 215, 0, 0.6));
+        }
+
+        @keyframes wiggle {
+            0%, 100% { transform: rotate(-5deg) scale(1); }
+            25% { transform: rotate(5deg) scale(1.05); }
+            50% { transform: rotate(-3deg) scale(1.1); }
+            75% { transform: rotate(3deg) scale(1.05); }
+        }
+
+        .question-text {
+            font-family: 'Dancing Script', cursive;
+            font-size: 2.2rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #ffd700, #ff6eb4, #c77dff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            line-height: 1.3;
+            margin-bottom: 10px;
+            filter: drop-shadow(0 0 15px rgba(255, 110, 180, 0.4));
+        }
+
+        .sub-q {
+            font-size: 0.9rem;
+            color: rgba(255,255,255,0.55);
+            margin-bottom: 28px;
+            font-style: italic;
+        }
+
+        .btn-row {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+        .btn-row a { display: flex; align-items: center; text-decoration: none; }
+
+        .btn-yes, .btn-no {
+            padding: 14px 38px;
+            border: none;
+            border-radius: 50px;
+            font-family: 'Poppins', sans-serif;
+            font-weight: 700;
+            font-size: 1.05rem;
+            cursor: pointer;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+            display: inline-flex; align-items: center; justify-content: center;
+            white-space: nowrap; line-height: 1;
+        }
+
+        .btn-yes {
+            background: linear-gradient(135deg, #00e676, #00c853);
+            color: white;
+            box-shadow: 0 8px 30px rgba(0, 200, 83, 0.4);
+        }
+
+        .btn-yes:hover {
+            transform: scale(1.12) translateY(-4px);
+            box-shadow: 0 18px 45px rgba(0, 200, 83, 0.6);
+        }
+
+        .btn-no {
+            background: linear-gradient(135deg, #ff4060, #ff1744);
+            color: white;
+            box-shadow: 0 8px 30px rgba(255, 23, 68, 0.4);
+            transition: all 0.15s ease;
+        }
+
+        @media (max-width: 480px) {
+            .harika-wrap { padding: 15px; }
+            .question-card { padding: 30px 20px 28px; border-radius: 24px; }
+            .gift-icon { font-size: 3rem; }
+            .question-text { font-size: 1.7rem; }
+            .sub-q { font-size: 0.82rem; margin-bottom: 22px; }
+            .btn-yes, .btn-no { padding: 12px 28px; font-size: 0.95rem; }
+            .top-label { font-size: 0.75rem; letter-spacing: 2px; }
+        }
+
+        /* Floating hearts */
+        .float-hearts { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; }
+        .heart {
+            position: absolute;
+            font-size: 1.5rem;
+            animation: float-heart linear infinite;
+            opacity: 0;
+        }
+
+        @keyframes float-heart {
+            0% { opacity: 0; transform: translateY(100vh) scale(0.5); }
+            10% { opacity: 0.8; }
+            90% { opacity: 0.6; }
+            100% { opacity: 0; transform: translateY(-10vh) scale(1.2); }
+        }
+    </style>
+</head>
+<body>
+
+<!-- Floating hearts background -->
+<div class="float-hearts" id="hearts-container"></div>
+
+<div class="harika-wrap">
+    <p class="top-label">✨ A special message for you ✨</p>
+
+    <div class="question-card">
+        <span class="gift-icon">🎁</span>
+
+        <h1 class="question-text">
+            Are You Ready For<br>Your Surprise, Harika? 🌟
+        </h1>
+
+        <p class="sub-q">Something magical is waiting just for you...</p>
+
+        <div class="btn-row">
+            <a href="yes.html" id="yes-link">
+                <button class="btn-yes" id="yes-btn">🥳 YES!</button>
+            </a>
+            <button class="btn-no" id="no-btn" onclick="moveNoButton(this)">😒 NO</button>
+        </div>
+    </div>
+</div>
+
+<script>
+// Floating hearts
+const heartsContainer = document.getElementById('hearts-container');
+const heartEmojis = ['💖', '💗', '💕', '💝', '🌸', '✨', '💫', '🎀'];
+function createHeart() {
+    const heart = document.createElement('span');
+    heart.className = 'heart';
+    heart.textContent = heartEmojis[Math.floor(Math.random() * heartEmojis.length)];
+    heart.style.left = Math.random() * 100 + 'vw';
+    heart.style.fontSize = (Math.random() * 1.5 + 0.8) + 'rem';
+    heart.style.animationDuration = (Math.random() * 8 + 6) + 's';
+    heart.style.animationDelay = Math.random() * 3 + 's';
+    heartsContainer.appendChild(heart);
+    setTimeout(() => heart.remove(), 14000);
+}
+setInterval(createHeart, 600);
+for(let i=0; i<8; i++) setTimeout(createHeart, i*200);
+
+// NO button runs away — after 4 escapes goes to no.html
+let noClickCount = 0;
+function moveNoButton(btn) {
+    noClickCount++;
+    if (noClickCount >= 4) {
+        window.location.href = 'no.html';
+        return;
+    }
+    const vw = window.innerWidth  - btn.offsetWidth  - 20;
+    const vh = window.innerHeight - btn.offsetHeight - 20;
+    btn.style.position   = 'fixed';
+    btn.style.transition = 'all 0.2s ease';
+    btn.style.zIndex     = '9999';
+    btn.style.left = Math.max(10, Math.random() * vw) + 'px';
+    btn.style.top  = Math.max(10, Math.random() * vh) + 'px';
+    const msgs = ['😜 Nope!', '🙈 Catch me!', '😂 No way!', '🏃 4th time → no.html!'];
+    btn.textContent = msgs[noClickCount - 1] || '🏃 Running!';
+}
+</script>
+</body>
+</html>

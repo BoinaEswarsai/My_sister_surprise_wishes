@@ -211,6 +211,11 @@ body::after {
     overflow: hidden;
     letter-spacing: 1px;
     text-transform: uppercase;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    white-space: nowrap;
+    line-height: 1;
 }
 
 .btn-yes::before, .btn-no::before, .btn-next::before, .btn-final::before {
@@ -312,9 +317,15 @@ a { text-decoration: none; }
 .btn-row {
     display: flex;
     justify-content: center;
-    gap: 30px;
+    align-items: center;
+    gap: 20px;
     margin-top: 35px;
     flex-wrap: wrap;
+}
+.btn-row a {
+    display: flex;
+    align-items: center;
+    text-decoration: none;
 }
 
 /* ===== HARIKA.HTML - OUTER BOX (keep compatibility) ===== */
@@ -559,10 +570,15 @@ a { text-decoration: none; }
 
 /* ===== RESPONSIVE ===== */
 @media (max-width: 600px) {
-    .glass-card { padding: 35px 25px; }
-    .title-main { font-size: 2.4rem; }
-    .wish-big { font-size: 2.5rem; }
-    .wish-name { font-size: 2.2rem; }
+    .glass-card { padding: 28px 18px; }
+    .title-main { font-size: 2rem; }
+    .wish-big { font-size: 2.2rem; }
+    .wish-name { font-size: 2rem; }
     .memories img { width: 110px; height: 150px; }
-    .btn-yes, .btn-no { padding: 12px 30px; font-size: 1rem; }
+    .btn-yes, .btn-no { padding: 12px 28px; font-size: 0.95rem; }
+    .btn-next, .btn-back { padding: 11px 26px; font-size: 0.9rem; }
+    .btn-row { gap: 12px; margin-top: 22px; }
+    .subtitle { font-size: 0.95rem; }
+    .message-text { font-size: 0.92rem; }
+    .emoji-row { font-size: 1.6rem; letter-spacing: 5px; }
 }

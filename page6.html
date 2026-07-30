@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>💌 A Poem Just for You, Harika!</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        body { overflow-y: auto; align-items: flex-start; }
+
+        .p6-wrap {
+            position: relative; z-index: 10;
+            display: flex; flex-direction: column;
+            justify-content: flex-start; align-items: center;
+            min-height: 100vh; padding: 30px 20px 60px;
+        }
+
+        /* Progress */
+        .progress { display:flex; gap:12px; margin-bottom:28px; }
+        .dot { width:12px; height:12px; border-radius:50%; background:rgba(255,255,255,0.18); }
+        .dot.done { background: #ff6eb4; }
+        .dot.active {
+            background: linear-gradient(135deg, #ffd700, #ff6eb4);
+            box-shadow: 0 0 15px rgba(255,215,0,0.7);
+            transform: scale(1.5);
+        }
+
+        /* Header */
+        .poem-header {
+            text-align: center; margin-bottom: 28px;
+            animation: fade-drop 0.8s ease both;
+        }
+        @keyframes fade-drop {
+            from { opacity:0; transform: translateY(-20px); }
+            to   { opacity:1; transform: translateY(0); }
+        }
+        .poem-icon {
+            font-size: 3.5rem; display: block; margin-bottom: 6px;
+            animation: quill-float 3s ease-in-out infinite;
+            filter: drop-shadow(0 0 18px rgba(199,125,255,0.5));
+        }
+        @keyframes quill-float {
+            0%,100% { transform: translateY(0) rotate(-8deg); }
+            50%      { transform: translateY(-10px) rotate(8deg); }
+        }
+        .poem-header h1 {
+            font-family: 'Dancing Script', cursive;
+            font-size: 2.4rem; font-weight: 700;
+            background: linear-gradient(135deg, #c77dff, #ff6eb4, #ffd700);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            background-clip: text; margin-bottom: 6px;
+        }
+        .poem-header p { font-size: 0.95rem; color: rgba(255,255,255,0.55); font-style: italic; }
+
+        /* Poem card */
+        .poem-card {
+            background: rgba(255,255,255,0.06);
+            backdrop-filter: blur(25px);
+            -webkit-backdrop-filter: blur(25px);
+            border: 1px solid rgba(199,125,255,0.3);
+            border-radius: 30px;
+            padding: 40px 38px 35px;
+            text-align: center;
+            box-shadow:
+                0 0 80px rgba(199,125,255,0.12),
+                0 0 160px rgba(255,110,180,0.08),
+                inset 0 1px 0 rgba(255,255,255,0.1);
+            max-width: 640px; width: 100%;
+            position: relative; overflow: hidden;
+            animation: card-appear 0.8s cubic-bezier(0.34,1.56,0.64,1) forwards;
+        }
+        @keyframes card-appear {
+            from { opacity:0; transform: scale(0.85) translateY(30px); }
+            to   { opacity:1; transform: scale(1) translateY(0); }
+        }
+        .poem-card::before {
+            content: '';
+            position: absolute; top:0; left:0; right:0; height:3px;
+            background: linear-gradient(90deg, #c77dff, #ff6eb4, #ffd700, #c77dff);
+            background-size: 300% 100%;
+            animation: bar-run 2s linear infinite;
+        }
+        @keyframes bar-run {
+            0% { background-position:0% 0; }
+            100% { background-position:300% 0; }
+        }
+
+        /* Poem title above poem */
+        .poem-title-text {
+            font-family: 'Pacifico', cursive;
+            font-size: 1.6rem; color: #ffd700;
+            filter: drop-shadow(0 0 12px rgba(255,215,0,0.5));
+            margin-bottom: 22px; display: block;
+            opacity: 0;
+            animation: title-appear 0.6s 0.3s ease forwards;
+        }
+        @keyframes title-appear {
+            from { opacity:0; transform: scale(0.8); }
+            to   { opacity:1; transform: scale(1); }
+        }
+
+        /* POEM TEXT container */
+        .poem-body {
+            font-family: 'Dancing Script', cursive;
+            font-size: 1.3rem;
+            color: rgba(255,255,255,0.9);
+            line-height: 2.1;
+            text-align: center;
+            min-height: 340px;
+            position: relative;
+        }
+
+        /* Each poem line animates in */
+        .poem-line {
+            display: block;
+            opacity: 0;
+            transform: translateY(10px);
+            transition: opacity 0.5s ease, transform 0.5s ease;
+            white-space: pre-wrap;
+        }
+        .poem-line.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        .poem-line.accent { color: #ffd700; font-weight: 700; }
+        .poem-line.pink { color: #ff6eb4; }
+        .poem-line.purple { color: #c77dff; }
+        .poem-line.space { min-height: 1rem; }
+
+        /* Glowing cursor */
+        .cursor {
+            display: inline-block;
+            width: 2px; height: 1.3em;
+            background: #ff6eb4;
+            border-radius: 1px;
+            animation: blink 0.8s step-end infinite;
+            vertical-align: middle;
+            margin-left: 2px;
+            box-shadow: 0 0 8px #ff6eb4;
+        }
+        @keyframes blink {
+            0%,100% { opacity:1; }
+            50% { opacity:0; }
+        }
+
+        /* Decorative quote marks */
+        .open-quote {
+            font-size: 5rem; color: rgba(199,125,255,0.15);
+            line-height: 0; position: absolute;
+            top: 15px; left: 10px;
+            font-family: Georgia, serif;
+        }
+        .close-quote {
+            font-size: 5rem; color: rgba(199,125,255,0.15);
+            line-height: 0; position: absolute;
+            bottom: 25px; right: 10px;
+            font-family: Georgia, serif;
+        }
+
+        /* Signature */
+        .poem-signature {
+            margin-top: 28px; padding-top: 20px;
+            border-top: 1px solid rgba(255,255,255,0.1);
+            font-family: 'Dancing Script', cursive;
+            font-size: 1.3rem; color: #ff6eb4;
+            filter: drop-shadow(0 0 8px rgba(255,110,180,0.4));
+            opacity: 0;
+            transition: opacity 0.8s ease;
+        }
+        .poem-signature.visible { opacity: 1; }
+
+        /* Emoji shower during reveal */
+        .emoji-float {
+            position: fixed; pointer-events: none; z-index: 1;
+            animation: float-up-emoji linear both;
+            font-size: 1.4rem;
+        }
+        @keyframes float-up-emoji {
+            0%   { opacity:0; transform: translateY(10vh) scale(0.5); }
+            10%  { opacity:0.9; }
+            90%  { opacity:0.7; }
+            100% { opacity:0; transform: translateY(-10vh) scale(1.2); }
+        }
+
+        /* Nav */
+        .btn-row {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 16px;
+            flex-wrap: wrap;
+            margin-top: 28px;
+        }
+        .btn-row a { display: flex; align-items: center; text-decoration: none; }
+        .btn-next, .btn-back {
+            padding: 13px 38px; border: none; border-radius: 50px;
+            font-family: 'Poppins', sans-serif; font-weight: 700; font-size: 0.95rem;
+            cursor: pointer; letter-spacing: 1px; text-transform: uppercase;
+            transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+            display: inline-flex; align-items: center; justify-content: center;
+            white-space: nowrap; line-height: 1;
+        }
+        .btn-next {
+            background: linear-gradient(135deg, #ffd700, #ff6eb4);
+            background-size: 200% 200%;
+            color: white; box-shadow: 0 8px 28px rgba(255,215,0,0.4);
+            animation: gradient-shift 3s ease infinite;
+        }
+        @keyframes gradient-shift {
+            0%,100% { background-position: 0% 50%; }
+            50%      { background-position: 100% 50%; }
+        }
+        .btn-next:hover { transform: scale(1.1) translateY(-3px); box-shadow: 0 18px 45px rgba(255,215,0,0.6); }
+        .btn-back { background: linear-gradient(135deg, #ffc107, #ff9800); color: white; box-shadow: 0 8px 22px rgba(255,152,0,0.35); }
+        .btn-back:hover { transform: scale(1.06) translateY(-3px); }
+
+        @media(max-width: 480px) {
+            .p6-wrap { padding: 20px 14px 50px; }
+            .poem-card { padding: 28px 18px 26px; border-radius: 22px; }
+            .poem-header h1 { font-size: 1.9rem; }
+            .poem-body { font-size: 1.1rem; line-height: 1.9; }
+            .poem-title-text { font-size: 1.3rem; }
+            .btn-next { padding: 13px 36px; font-size: 0.95rem; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="p6-wrap">
+    <!-- Progress (6 steps) -->
+    <div class="progress">
+        <div class="dot done"></div>
+        <div class="dot done"></div>
+        <div class="dot done"></div>
+        <div class="dot done"></div>
+        <div class="dot done"></div>
+        <div class="dot active"></div>
+    </div>
+
+    <!-- Header -->
+    <div class="poem-header">
+        <span class="poem-icon">🪶</span>
+        <h1>A Poem Just for You 💌</h1>
+        <p>Written with love from your brother's heart ❤️</p>
+    </div>
+
+    <!-- Poem card -->
+    <div class="poem-card">
+        <span class="open-quote">"</span>
+        <span class="close-quote">"</span>
+
+        <span class="poem-title-text">✨ For My Dearest Harika ✨</span>
+
+        <div class="poem-body" id="poem-body">
+            <!-- Lines injected by JS -->
+        </div>
+
+        <div class="poem-signature" id="poem-sign">
+            — With all my love, your brother Praveen 💖
+        </div>
+
+        <!-- Nav buttons -->
+        <div class="btn-row">
+            <a href="page5.html"><button class="btn-back">← Back</button></a>
+            <a href="harika.html"><button class="btn-next">🎉 Play Again!</button></a>
+        </div>
+    </div>
+</div>
+
+<script>
+// ===========================
+// POEM LINES
+// ===========================
+const poemLines = [
+    { text: "In a world so wide and grand,",      cls: "" },
+    { text: "There's no one quite like you, Akka,",  cls: "pink" },
+    { text: "With your warm and gentle hand,",    cls: "" },
+    { text: "You guide me through it all.", cls: "accent" },
+    { text: "",                                    cls: "space" },
+    { text: "Your laughter is the morning sun,",  cls: "" },
+    { text: "That turns my darkest skies to gold,", cls: "purple" },
+    { text: "Through every battle lost and won,",  cls: "" },
+    { text: "Your love is what I hold.", cls: "accent" },
+    { text: "",                                    cls: "space" },
+    { text: "You taught me how to dream big dreams,", cls: "" },
+    { text: "To never give up, never fall,",      cls: "pink" },
+    { text: "In you, a whole lifetime gleams —",  cls: "" },
+    { text: "My sister, my world, my all.", cls: "accent" },
+    { text: "",                                    cls: "space" },
+    { text: "So on this special day for you,",    cls: "" },
+    { text: "I wish the stars above would say,",  cls: "purple" },
+    { text: "That all your beautiful dreams come true —", cls: "" },
+    { text: "🌟 Happy Birthday, Harika! 🌟",   cls: "accent" },
+];
+
+const container = document.getElementById('poem-body');
+let lineIndex = 0;
+
+function buildLines() {
+    container.innerHTML = '';
+    poemLines.forEach((l, i) => {
+        const span = document.createElement('span');
+        span.className = 'poem-line' + (l.cls ? ' ' + l.cls : '');
+        span.id = 'pl-' + i;
+        span.textContent = l.text || ' ';
+        container.appendChild(span);
+    });
+    // Add cursor at the end of last line
+    const cursor = document.createElement('span');
+    cursor.className = 'cursor';
+    cursor.id = 'poem-cursor';
+    container.appendChild(cursor);
+}
+
+function revealNextLine() {
+    if (lineIndex >= poemLines.length) {
+        // All done — hide cursor, show signature & emojis
+        const cur = document.getElementById('poem-cursor');
+        if (cur) cur.style.display = 'none';
+        document.getElementById('poem-sign').classList.add('visible');
+        spawnEmojiShower();
+        return;
+    }
+
+    const el = document.getElementById('pl-' + lineIndex);
+    if (el) el.classList.add('visible');
+    lineIndex++;
+
+    // Delay: longer for accent lines, shorter for blanks
+    const line = poemLines[lineIndex - 1];
+    const delay = line.cls === 'space' ? 300 :
+                  line.cls === 'accent' ? 900 : 650;
+    setTimeout(revealNextLine, delay);
+}
+
+// ===========================
+// EMOJI SHOWER on completion
+// ===========================
+const showerEmojis = ['💖','🌸','✨','🎉','💕','🌟','🎀','💫','🥳','🌺'];
+function spawnEmojiShower() {
+    for (let i = 0; i < 20; i++) {
+        setTimeout(() => {
+            const el = document.createElement('span');
+            el.className = 'emoji-float';
+            el.textContent = showerEmojis[Math.floor(Math.random() * showerEmojis.length)];
+            el.style.left = Math.random() * 95 + 'vw';
+            el.style.bottom = '-5vh';
+            el.style.animationDuration = (Math.random() * 3 + 3) + 's';
+            el.style.animationDelay = '0s';
+            el.style.fontSize = (Math.random() * 1.5 + 1) + 'rem';
+            document.body.appendChild(el);
+            setTimeout(() => el.remove(), 6000);
+        }, i * 150);
+    }
+}
+
+// ===========================
+// START
+// ===========================
+window.addEventListener('load', () => {
+    buildLines();
+    setTimeout(revealNextLine, 900);
+});
+</script>
+</body>
+</html>

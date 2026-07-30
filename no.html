@@ -3,114 +3,429 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>😢 Oops! Please say YES!</title>
+    <title>😂 You CAN'T say NO, Harika!</title>
     <link rel="stylesheet" href="style.css">
     <style>
+        body { overflow: hidden; }
+
+        .no-bg {
+            position: fixed; inset: 0; z-index: 0;
+            background: radial-gradient(ellipse at 30% 40%, #1a0010 0%, #0d0015 50%, #001220 100%);
+        }
+
         .no-wrap {
             position: relative; z-index: 10;
             display: flex; flex-direction: column;
             justify-content: center; align-items: center;
             min-height: 100vh; padding: 20px;
+            pointer-events: none;
         }
+
         .no-card {
+            pointer-events: all;
             background: rgba(255, 255, 255, 0.07);
             backdrop-filter: blur(25px);
-            border: 1px solid rgba(255, 64, 96, 0.3);
-            border-radius: 35px;
-            padding: 55px 50px 45px;
+            -webkit-backdrop-filter: blur(25px);
+            border: 1px solid rgba(255, 64, 96, 0.35);
+            border-radius: 30px;
+            padding: 38px 30px 32px;
             text-align: center;
-            box-shadow: 0 0 80px rgba(255, 64, 96, 0.12), 0 0 150px rgba(156, 39, 176, 0.08);
-            max-width: 560px; width: 100%;
-            animation: shake-appear 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+            box-shadow:
+                0 0 80px rgba(255, 64, 96, 0.15),
+                0 0 160px rgba(156, 39, 176, 0.1),
+                inset 0 1px 0 rgba(255,255,255,0.12);
+            max-width: 520px; width: 100%;
+            animation: shake-in 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+            position: relative; overflow: hidden;
         }
-        @keyframes shake-appear {
-            0% { opacity:0; transform: translateX(-30px); }
-            30% { transform: translateX(20px); }
-            60% { transform: translateX(-10px); }
-            80% { transform: translateX(5px); }
-            100% { opacity:1; transform: translateX(0); }
+        .no-card::before {
+            content: '';
+            position: absolute; top: 0; left: 0; right: 0; height: 3px;
+            background: linear-gradient(90deg, #ff4060, #ffd700, #ff4060);
+            background-size: 200% 100%;
+            animation: bar-slide 1.5s linear infinite;
         }
-        .sad-emoji {
-            font-size: 5.5rem; display: block;
-            margin-bottom: 10px;
-            animation: cry 2s ease-in-out infinite;
-            filter: drop-shadow(0 0 15px rgba(255, 64, 96, 0.4));
+        @keyframes bar-slide {
+            0% { background-position: 0% 0; }
+            100% { background-position: 200% 0; }
         }
-        @keyframes cry {
-            0%, 100% { transform: rotate(-5deg); }
-            50% { transform: rotate(5deg) scale(1.05); }
+        @keyframes shake-in {
+            0%   { opacity:0; transform: scale(0.7) rotate(-8deg); }
+            40%  { transform: scale(1.05) rotate(4deg); }
+            70%  { transform: scale(0.97) rotate(-2deg); }
+            100% { opacity:1; transform: scale(1) rotate(0deg); }
         }
+
+        /* Animated crying face */
+        .cry-face {
+            font-size: 5rem; display: block; margin-bottom: 8px;
+            animation: cry-bob 1.5s ease-in-out infinite;
+            filter: drop-shadow(0 0 18px rgba(255,64,96,0.5));
+        }
+        @keyframes cry-bob {
+            0%,100% { transform: scale(1) rotate(-4deg); }
+            50%     { transform: scale(1.1) rotate(4deg); }
+        }
+
         .no-title {
             font-family: 'Dancing Script', cursive;
-            font-size: 2.6rem; font-weight: 700;
-            background: linear-gradient(135deg, #ff4060, #ff9a9e, #ffd700);
+            font-size: 2.2rem; font-weight: 700;
+            background: linear-gradient(135deg, #ff4060, #ffb3c1, #ffd700);
             -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-            background-clip: text; margin-bottom: 15px;
+            background-clip: text; margin-bottom: 10px;
         }
-        .no-msg {
-            font-size: 1.05rem; color: rgba(255,255,255,0.75);
-            line-height: 1.8; margin-bottom: 30px;
+
+        /* Attempt counter badge */
+        .attempt-badge {
+            display: inline-block;
+            background: rgba(255,64,96,0.2);
+            border: 1px solid rgba(255,64,96,0.4);
+            border-radius: 50px; padding: 6px 18px;
+            font-size: 0.85rem; color: #ff9a9e;
+            margin-bottom: 14px; letter-spacing: 1px;
         }
-        .btn-back {
-            padding: 15px 50px;
-            background: linear-gradient(135deg, #ffc107, #ff9800);
+        #attempt-count { color: #ffd700; font-weight: 700; font-size: 1rem; }
+
+        /* Funny message that changes */
+        .funny-msg {
+            font-size: 0.98rem; color: rgba(255,255,255,0.78);
+            line-height: 1.75; margin-bottom: 22px;
+            min-height: 80px;
+            transition: all 0.3s ease;
+        }
+
+        /* Giant YES button */
+        .yes-zone {
+            margin-bottom: 18px;
+        }
+        .btn-yes-big {
+            padding: 18px 60px;
+            background: linear-gradient(135deg, #00e676, #00c853);
             color: white; border: none; border-radius: 50px;
             font-family: 'Poppins', sans-serif;
-            font-weight: 700; font-size: 1.1rem;
-            cursor: pointer; letter-spacing: 1px; text-transform: uppercase;
-            box-shadow: 0 10px 35px rgba(255, 152, 0, 0.4);
+            font-weight: 800; font-size: 1.3rem;
+            cursor: pointer; letter-spacing: 2px; text-transform: uppercase;
+            box-shadow: 0 12px 40px rgba(0,200,83,0.5);
             transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+            animation: yes-pulse 2s ease-in-out infinite;
             display: inline-block;
         }
-        .btn-back:hover {
-            transform: scale(1.1) translateY(-4px);
-            box-shadow: 0 20px 45px rgba(255, 152, 0, 0.6);
+        @keyframes yes-pulse {
+            0%,100% { box-shadow: 0 12px 40px rgba(0,200,83,0.5); transform: scale(1); }
+            50%      { box-shadow: 0 18px 60px rgba(0,200,83,0.8); transform: scale(1.05); }
         }
+        .btn-yes-big:hover {
+            transform: scale(1.15) translateY(-5px) !important;
+            box-shadow: 0 25px 65px rgba(0,200,83,0.8) !important;
+        }
+
+        .divider {
+            color: rgba(255,255,255,0.25); font-size: 0.85rem;
+            margin: 8px 0 12px; letter-spacing: 3px;
+        }
+
+        /* The runaway NO button — absolutely positioned */
+        .btn-no-escape {
+            position: fixed;
+            padding: 12px 32px;
+            background: linear-gradient(135deg, #555, #333);
+            color: rgba(255,255,255,0.5); border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 50px;
+            font-family: 'Poppins', sans-serif;
+            font-weight: 600; font-size: 0.9rem;
+            cursor: pointer; letter-spacing: 1px;
+            transition: left 0.15s ease, top 0.15s ease;
+            z-index: 9999;
+            pointer-events: all;
+        }
+        .btn-no-escape:hover { background: linear-gradient(135deg, #444, #222); }
+
+        /* Surrender overlay */
+        .surrender-overlay {
+            display: none;
+            position: fixed; inset: 0;
+            background: rgba(0,0,0,0.88);
+            z-index: 10000;
+            justify-content: center; align-items: center;
+            flex-direction: column; gap: 18px;
+            backdrop-filter: blur(10px);
+        }
+        .surrender-overlay.show { display: flex; }
+        .surrender-text {
+            font-family: 'Dancing Script', cursive;
+            font-size: 2.8rem; font-weight: 700; color: #ffd700;
+            text-align: center;
+            filter: drop-shadow(0 0 20px rgba(255,215,0,0.7));
+            animation: pop-in 0.6s cubic-bezier(0.34,1.56,0.64,1) both;
+        }
+        .surrender-sub {
+            font-size: 1.05rem; color: rgba(255,255,255,0.75);
+            text-align: center;
+            animation: pop-in 0.6s 0.2s cubic-bezier(0.34,1.56,0.64,1) both;
+        }
+        @keyframes pop-in {
+            from { opacity:0; transform: scale(0.5); }
+            to   { opacity:1; transform: scale(1); }
+        }
+        .btn-surrender-yes {
+            padding: 18px 65px;
+            background: linear-gradient(135deg, #00e676, #00c853);
+            color: white; border: none; border-radius: 50px;
+            font-family: 'Poppins', sans-serif;
+            font-weight: 800; font-size: 1.4rem;
+            cursor: pointer; letter-spacing: 2px; text-transform: uppercase;
+            box-shadow: 0 15px 50px rgba(0,200,83,0.6);
+            animation: pop-in 0.6s 0.4s cubic-bezier(0.34,1.56,0.64,1) both,
+                       yes-pulse 2s 1s ease-in-out infinite;
+            display: inline-block;
+        }
+
+        /* Falling tears */
         .tear {
             position: fixed; top: 0; pointer-events: none; z-index: 1;
-            animation: fall-tear linear infinite;
-            font-size: 1.5rem; opacity: 0;
+            animation: fall-tear linear infinite; opacity: 0;
         }
         @keyframes fall-tear {
-            0% { opacity:0; transform: translateY(-5vh); }
-            10% { opacity:0.7; }
-            90% { opacity:0.5; }
-            100% { opacity:0; transform: translateY(105vh); }
+            0%   { opacity:0; transform: translateY(-5vh) rotate(0deg); }
+            10%  { opacity:0.8; }
+            90%  { opacity:0.6; }
+            100% { opacity:0; transform: translateY(105vh) rotate(20deg); }
+        }
+
+        /* Popup speech bubbles from the card */
+        .speech-bubble {
+            position: fixed;
+            background: rgba(255,64,96,0.9);
+            color: white; font-size: 0.85rem; font-weight: 600;
+            padding: 8px 14px; border-radius: 20px;
+            pointer-events: none; z-index: 9998;
+            animation: bubble-pop 2.5s ease forwards;
+            white-space: nowrap;
+            box-shadow: 0 4px 20px rgba(255,64,96,0.5);
+        }
+        @keyframes bubble-pop {
+            0%   { opacity:0; transform: scale(0.5) translateY(0); }
+            20%  { opacity:1; transform: scale(1) translateY(0); }
+            80%  { opacity:1; transform: scale(1) translateY(-30px); }
+            100% { opacity:0; transform: scale(0.8) translateY(-50px); }
+        }
+
+        @media(max-width: 480px) {
+            .no-card { padding: 28px 18px 26px; border-radius: 22px; }
+            .cry-face { font-size: 3.5rem; }
+            .no-title { font-size: 1.7rem; }
+            .funny-msg { font-size: 0.88rem; }
+            .btn-yes-big { padding: 14px 42px; font-size: 1.1rem; }
+            .surrender-text { font-size: 2rem; }
+            .btn-surrender-yes { padding: 14px 45px; font-size: 1.2rem; }
         }
     </style>
 </head>
 <body>
+
+<div class="no-bg"></div>
+
+<!-- Surrender overlay (shows after 5 failed attempts) -->
+<div class="surrender-overlay" id="surrender">
+    <div style="font-size:5rem; animation: cry-bob 1.5s ease-in-out infinite;">🏳️</div>
+    <div class="surrender-text">OK OK! I Give Up! 😂</div>
+    <div class="surrender-sub">
+        Even the NO button gave up running from you, Harika!<br>
+        Now please click YES and open your surprise! 🎁💖
+    </div>
+    <a href="yes.html">
+        <button class="btn-surrender-yes">🥳 YES! Let's Go!</button>
+    </a>
+</div>
+
+<!-- Runaway NO button (fixed, outside card) -->
+<button class="btn-no-escape" id="no-escape-btn" onclick="noClicked()">😒 NO</button>
+
 <div class="no-wrap">
     <div class="no-card">
-        <span class="sad-emoji">😢</span>
-        <h1 class="no-title">Aww, Please Say YES!</h1>
-        <p class="no-msg">
-            Your surprise is waiting with so much love! 💔<br>
-            Harika, don't break your brother's heart...<br>
-            Go back and click YES! Something magical awaits you! 🎁✨
+        <span class="cry-face" id="cry-emoji">😢</span>
+        <h1 class="no-title" id="no-title">You Clicked NO?! 😱</h1>
+
+        <div class="attempt-badge">
+            Escape attempts by NO button: <span id="attempt-count">0</span> 🏃
+        </div>
+
+        <p class="funny-msg" id="funny-msg">
+            Harika! Your surprise is waiting with so much love! 💔<br>
+            Your brother worked so hard on this...<br>
+            Click <strong style="color:#00e676;">YES</strong> and open your magical gift! 🎁
         </p>
-        <a href="harika.html">
-            <button class="btn-back">💛 Go Back & Say YES!</button>
-        </a>
+
+        <!-- Giant YES button -->
+        <div class="yes-zone">
+            <a href="yes.html">
+                <button class="btn-yes-big">🥳 YES! Open Surprise!</button>
+            </a>
+        </div>
+
+        <div class="divider">— or keep chasing the NO button 😂 —</div>
+        <p style="font-size:0.78rem; color:rgba(255,255,255,0.35); margin:0;">
+            (It will keep running away... forever 🙈)
+        </p>
     </div>
 </div>
 
 <script>
+// ============================
+// MESSAGES that change on each attempt
+// ============================
+const funnyMessages = [
+    `Harika! Your surprise is waiting with so much love! 💔<br>
+     Your brother worked so hard on this...<br>
+     Click <strong style="color:#00e676;">YES</strong> and open your magical gift! 🎁`,
+
+    `😭 Harika please!! I've been planning this for so long!<br>
+     Even your brother is crying right now...<br>
+     Just click <strong style="color:#00e676;">YES</strong>, it'll be worth it! 🌟`,
+
+    `🙈 Did you really just try to click NO again?!<br>
+     The NO button is faster than you thought!<br>
+     Give up and click <strong style="color:#00e676;">YES</strong> already! 😂`,
+
+    `🏃 The NO button has run <span id="run-count" style="color:#ffd700;font-weight:700;">3</span> times now...<br>
+     Even it knows you should say YES!<br>
+     Stop chasing it and click <strong style="color:#00e676;">YES</strong>! 💕`,
+
+    `😂 Harika, the NO button is literally running away from you!<br>
+     That's a sign from the universe —<br>
+     <strong style="color:#ffd700;">You MUST say YES!</strong> ✨🎊`,
+
+    `💀 The NO button has officially gone into hiding!<br>
+     It doesn't want to be clicked by you either!<br>
+     <strong style="color:#00e676;">YES</strong> is the only option now! 😝`
+];
+
+const cryEmojis = ['😢','😭','🥺','😿','😔','💔'];
+const noTitles = [
+    "You Clicked NO?! 😱",
+    "Harika Please!! 😭",
+    "Still Saying NO?! 🙈",
+    "The NO Button is Tired! 🏃",
+    "The Universe Says YES! ✨",
+    "NO Has Surrendered! 🏳️"
+];
+const bubbleTexts = [
+    "Nope! 😜", "Catch me! 🏃", "Too slow! 😂",
+    "Never! 😝", "Ha ha! 🙈", "Byeee! 👋",
+    "Nice try! 😂", "Not today! 🤣"
+];
+
+let attempts = 0;
+const MAX_ATTEMPTS = 5;
+
+// ============================
+// POSITION NO button randomly but safely
+// ============================
+function placeNoBtn() {
+    const btn = document.getElementById('no-escape-btn');
+    const pad = 20;
+    const maxX = window.innerWidth  - btn.offsetWidth  - pad;
+    const maxY = window.innerHeight - btn.offsetHeight - pad;
+    const x = Math.max(pad, Math.random() * maxX);
+    const y = Math.max(pad, Math.random() * maxY);
+    btn.style.left = x + 'px';
+    btn.style.top  = y + 'px';
+}
+
+// Initial placement
+window.addEventListener('load', () => {
+    const btn = document.getElementById('no-escape-btn');
+    btn.style.left = (window.innerWidth  / 2 - btn.offsetWidth  / 2) + 'px';
+    btn.style.top  = (window.innerHeight - btn.offsetHeight - 40) + 'px';
+});
+
+// Move away on mouse approach (desktop)
+document.addEventListener('mousemove', (e) => {
+    const btn = document.getElementById('no-escape-btn');
+    const r = btn.getBoundingClientRect();
+    const cx = r.left + r.width  / 2;
+    const cy = r.top  + r.height / 2;
+    const dist = Math.hypot(e.clientX - cx, e.clientY - cy);
+    if (dist < 120) placeNoBtn();
+});
+
+// Move away on touch approach (mobile)
+document.addEventListener('touchmove', (e) => {
+    const t = e.touches[0];
+    const btn = document.getElementById('no-escape-btn');
+    const r = btn.getBoundingClientRect();
+    const cx = r.left + r.width  / 2;
+    const cy = r.top  + r.height / 2;
+    const dist = Math.hypot(t.clientX - cx, t.clientY - cy);
+    if (dist < 100) placeNoBtn();
+}, { passive: true });
+
+// ============================
+// When NO button is actually clicked
+// ============================
+function noClicked() {
+    attempts++;
+    placeNoBtn();
+
+    // Update attempt counter
+    document.getElementById('attempt-count').textContent = attempts;
+
+    // Spawn speech bubble at click location
+    spawnBubble();
+
+    // Update card content
+    const idx = Math.min(attempts - 1, funnyMessages.length - 1);
+    document.getElementById('funny-msg').innerHTML = funnyMessages[idx];
+    document.getElementById('no-title').textContent = noTitles[Math.min(idx, noTitles.length-1)];
+    document.getElementById('cry-emoji').textContent = cryEmojis[Math.min(idx, cryEmojis.length-1)];
+
+    // Update NO button label
+    const labels = ['😒 NO','😜 Nope!','🙈 Never!','😂 No way!','🏃 Running!','🏳️ Surrender?'];
+    const btn = document.getElementById('no-escape-btn');
+    btn.textContent = labels[Math.min(attempts, labels.length-1)];
+
+    // After 5 attempts → NO surrenders
+    if (attempts >= MAX_ATTEMPTS) {
+        btn.style.display = 'none';
+        setTimeout(() => {
+            document.getElementById('surrender').classList.add('show');
+        }, 600);
+    }
+}
+
+// ============================
+// Speech bubble pop
+// ============================
+function spawnBubble() {
+    const btn = document.getElementById('no-escape-btn');
+    const r = btn.getBoundingClientRect();
+    const bubble = document.createElement('div');
+    bubble.className = 'speech-bubble';
+    bubble.textContent = bubbleTexts[Math.floor(Math.random() * bubbleTexts.length)];
+    bubble.style.left = r.left + 'px';
+    bubble.style.top  = (r.top - 40) + 'px';
+    document.body.appendChild(bubble);
+    setTimeout(() => bubble.remove(), 2600);
+}
+
+// ============================
 // Falling tears
-const tearEmojis = ['💧','😢','💦','😭'];
+// ============================
+const tearEmojis = ['💧','😢','💦','😭','💔'];
 function spawnTear() {
     const el = document.createElement('span');
     el.className = 'tear';
-    el.textContent = tearEmojis[Math.floor(Math.random()*tearEmojis.length)];
+    el.textContent = tearEmojis[Math.floor(Math.random() * tearEmojis.length)];
     el.style.left = Math.random() * 95 + 'vw';
     el.style.animationDuration = (Math.random() * 4 + 3) + 's';
-    el.style.animationDelay = Math.random() * 2 + 's';
-    el.style.fontSize = (Math.random() * 1.2 + 0.8) + 'rem';
+    el.style.animationDelay = '0s';
+    el.style.fontSize = (Math.random() * 1.2 + 0.7) + 'rem';
+    el.style.zIndex = '1';
     document.body.appendChild(el);
     setTimeout(() => el.remove(), 8000);
 }
-setInterval(spawnTear, 400);
-for(let i=0;i<5;i++) setTimeout(spawnTear, i*150);
+setInterval(spawnTear, 500);
+for (let i = 0; i < 6; i++) setTimeout(spawnTear, i * 180);
 </script>
 </body>
 </html>
