@@ -421,6 +421,57 @@ body::after {
 /* ===== CANVASES ===== */
 #yes-canvas, #surp-canvas, #fw-canvas, #p5-canvas { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 2; }
 
+/* ===== FLOATING MUSIC CONTROLLER ===== */
+#music-widget {
+  position: fixed; top: 12px; left: 12px; z-index: 1000000;
+  display: flex; align-items: center; gap: 8px;
+}
+#music-btn {
+  width: 44px; height: 44px; border: none; border-radius: 50%;
+  background: rgba(255,255,255,.14); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(255,110,180,.5); cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  color: #fff; font-size: 1.25rem; box-shadow: 0 4px 20px rgba(255,110,180,.3);
+  transition: all .3s ease; animation: music-pulse 2.5s ease-in-out infinite;
+  position: relative; outline: none;
+}
+#music-btn:hover { transform: scale(1.08); background: rgba(255,110,180,.3); }
+#music-btn.playing { border-color: #ffd700; background: rgba(255,215,0,.2); box-shadow: 0 0 20px rgba(255,215,0,.6); }
+#music-btn.playing .music-icon-spin { display: inline-block; animation: music-spin 4s linear infinite; }
+@keyframes music-pulse { 0%,100% { box-shadow: 0 4px 16px rgba(255,110,180,.3); } 50% { box-shadow: 0 4px 24px rgba(255,110,180,.6), 0 0 0 6px rgba(255,110,180,0); } }
+@keyframes music-spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+#music-panel {
+  display: none; position: absolute; top: 52px; left: 0;
+  background: rgba(18, 4, 30, 0.92); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(255,110,180,.4); border-radius: 18px;
+  padding: 14px 16px; width: 270px; box-shadow: 0 10px 40px rgba(0,0,0,.7);
+  flex-direction: column; gap: 10px; z-index: 1000001; animation: panel-fade .3s cubic-bezier(.34,1.56,.64,1);
+}
+#music-panel.active { display: flex; }
+@keyframes panel-fade { from { opacity: 0; transform: translateY(-10px) scale(.95); } to { opacity: 1; transform: translateY(0) scale(1); } }
+
+.music-panel-title { font-size: 0.85rem; font-weight: 700; color: #ffd700; display: flex; align-items: center; justify-content: space-between; }
+.music-panel-close { cursor: pointer; font-size: 0.9rem; color: rgba(255,255,255,.6); transition: color .2s; }
+.music-panel-close:hover { color: #ff6eb4; }
+.music-select-label { font-size: 0.72rem; color: rgba(255,255,255,.75); margin-bottom: 2px; }
+.music-select {
+  width: 100%; padding: 7px 10px; border-radius: 10px;
+  background: rgba(255,255,255,.12); border: 1px solid rgba(255,110,180,.3);
+  color: #fff; font-size: 0.78rem; font-family: 'Poppins', sans-serif; outline: none; cursor: pointer;
+}
+.music-select option { background: #1a0033; color: #fff; }
+.music-vol-wrap { display: flex; align-items: center; gap: 8px; font-size: 0.8rem; color: rgba(255,255,255,.8); }
+.music-vol-slider { width: 100%; accent-color: #ff6eb4; cursor: pointer; height: 4px; }
+.music-custom-btn {
+  display: inline-block; width: 100%; text-align: center; padding: 7px 10px;
+  background: rgba(255,110,180,.2); border: 1px dashed rgba(255,110,180,.5);
+  border-radius: 10px; color: #ffb3c1; font-size: 0.76rem; cursor: pointer; transition: all .2s;
+  font-weight: 600;
+}
+.music-custom-btn:hover { background: rgba(255,110,180,.35); color: #fff; }
+.music-status-text { font-size: 0.7rem; color: #00e676; text-align: center; display: none; }
+
 /* ===== FULLSCREEN BUTTON (FIXED TOP-RIGHT) ===== */
 #fullscreen-btn {
   position: fixed; top: 12px; right: 12px; z-index: 1000000;
@@ -646,6 +697,40 @@ body::after {
   </div>
 </div>
 
+<!-- ===== FLOATING MUSIC CONTROLLER WIDGET ===== -->
+<div id="music-widget">
+  <button id="music-btn" title="Toggle Background Music" onclick="toggleMusicPanel(event)">
+    <span id="music-icon">🎵</span>
+  </button>
+  <div id="music-panel" onclick="event.stopPropagation()">
+    <div class="music-panel-title">
+      <span>✨ Background Music</span>
+      <span class="music-panel-close" onclick="toggleMusicPanel(event)">✕</span>
+    </div>
+    <div>
+      <div class="music-select-label">Select Song / Melody:</div>
+      <select class="music-select" id="music-select" onchange="changeTrack(this.value)">
+        <option value="situational" selected>✨ Dynamic Situational Music (Auto-Adapts)</option>
+        <option value="synth">✨ Soft Magical Chimes (Built-in)</option>
+        <option value="track1">💖 Romantic Piano Melody</option>
+        <option value="track2">🎂 Happy Birthday Instrumental</option>
+        <option value="local">📁 Local Track (bgm.mp3)</option>
+        <option value="custom_file">📤 Upload Custom MP3...</option>
+      </select>
+    </div>
+    <div class="music-vol-wrap">
+      <span>🔈</span>
+      <input type="range" class="music-vol-slider" id="music-vol" min="0" max="1" step="0.05" value="0.5" oninput="setVolume(this.value)">
+      <span>🔊</span>
+    </div>
+    <label class="music-custom-btn" for="music-file-input">
+      🎵 Choose MP3 File from Device
+    </label>
+    <input type="file" id="music-file-input" accept="audio/*" style="display:none" onchange="handleCustomMusic(this)">
+    <div class="music-status-text" id="music-status"></div>
+  </div>
+</div>
+
 <!-- ===== FULLSCREEN TOGGLE BUTTON ===== -->
 <button id="fullscreen-btn" title="Toggle Fullscreen" onclick="toggleFullscreen()">
   <svg id="fs-icon-expand" viewBox="0 0 24 24"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
@@ -653,6 +738,229 @@ body::after {
 </button>
 
 <script>
+// ===== BACKGROUND MUSIC & SITUATIONAL AUDIO SYSTEM =====
+var audioContext = null;
+var synthInterval = null;
+var isMusicPlaying = false;
+var bgAudio = new Audio();
+bgAudio.loop = true;
+bgAudio.volume = 0.5;
+
+var trackList = {
+  'situational': 'situational',
+  'synth': 'synth',
+  'track1': 'https://cdn.pixabay.com/download/audio/2022/05/27/audio_1808fbf07a.mp3?filename=sweet-piano-112613.mp3',
+  'track2': 'https://cdn.pixabay.com/download/audio/2022/03/15/audio_c8c8a816db.mp3?filename=happy-birthday-10141.mp3',
+  'local': './bgm.mp3'
+};
+var currentTrackKey = 'situational';
+
+var situationalConfig = {
+  'harika':   { notes: [261.63, 329.63, 392.00, 523.25, 659.25], tempo: 620, wave: 'sine' },
+  'no':       { notes: [196.00, 220.00, 246.94, 261.63, 293.66, 329.63], tempo: 220, wave: 'triangle' },
+  'yes':      { notes: [261.63, 329.63, 392.00, 523.25, 659.25, 783.99, 1046.50], tempo: 280, wave: 'sine' },
+  'surprise': { notes: [261.63, 329.63, 392.00, 523.25, 659.25, 783.99], tempo: 300, wave: 'sine' },
+  'p2':       { notes: [220.00, 261.63, 329.63, 440.00, 523.25], tempo: 520, wave: 'sine' },
+  'p3':       { notes: [261.63, 293.66, 329.63, 392.00, 523.25, 587.33], tempo: 480, wave: 'sine' },
+  'p4':       { notes: [261.63, 329.63, 392.00, 523.25, 659.25, 783.99, 1046.50], tempo: 340, wave: 'triangle' },
+  'p5':       { notes: [329.63, 392.00, 440.00, 523.25, 659.25], tempo: 450, wave: 'sine' },
+  'p6':       { notes: [220.00, 261.63, 293.66, 329.63, 440.00, 523.25], tempo: 580, wave: 'sine' }
+};
+
+function toggleMusicPanel(e) {
+  if(e) e.stopPropagation();
+  var p = document.getElementById('music-panel');
+  p.classList.toggle('active');
+}
+document.addEventListener('click', function(e) {
+  var p = document.getElementById('music-panel');
+  if (p && p.classList.contains('active') && !p.contains(e.target) && e.target.id !== 'music-btn') {
+    p.classList.remove('active');
+  }
+});
+
+function toggleMusic() {
+  if (isMusicPlaying) {
+    pauseMusic();
+  } else {
+    playMusic();
+  }
+}
+
+function playMusic() {
+  isMusicPlaying = true;
+  var btn = document.getElementById('music-btn');
+  var icon = document.getElementById('music-icon');
+  if(btn) btn.classList.add('playing');
+  if(icon) { icon.className = 'music-icon-spin'; icon.textContent = '🎵'; }
+
+  if (currentTrackKey === 'situational' || currentTrackKey === 'synth') {
+    startSynthMelody(currentPage);
+  } else {
+    stopSynthMelody();
+    bgAudio.play().catch(function() {
+      startSynthMelody(currentPage);
+    });
+  }
+}
+
+function pauseMusic() {
+  isMusicPlaying = false;
+  var btn = document.getElementById('music-btn');
+  var icon = document.getElementById('music-icon');
+  if(btn) btn.classList.remove('playing');
+  if(icon) { icon.className = ''; icon.textContent = '🔇'; }
+  bgAudio.pause();
+  stopSynthMelody();
+}
+
+function changeTrack(key) {
+  currentTrackKey = key;
+  if (key === 'custom_file') {
+    document.getElementById('music-file-input').click();
+    return;
+  }
+  if (key !== 'synth' && key !== 'situational') {
+    bgAudio.src = trackList[key] || key;
+  } else {
+    bgAudio.pause();
+  }
+  if (isMusicPlaying) {
+    playMusic();
+  }
+}
+
+function handleCustomMusic(input) {
+  if (input.files && input.files[0]) {
+    var file = input.files[0];
+    var url = URL.createObjectURL(file);
+    trackList['custom'] = url;
+    currentTrackKey = 'custom';
+    bgAudio.src = url;
+    var status = document.getElementById('music-status');
+    if(status) {
+      status.textContent = '🎵 Loaded: ' + file.name;
+      status.style.display = 'block';
+    }
+    playMusic();
+  }
+}
+
+function setVolume(val) {
+  var vol = parseFloat(val);
+  bgAudio.volume = vol;
+  if (synthGainNode) synthGainNode.gain.value = vol * 0.15;
+}
+
+// LIVE WEB AUDIO SYNTHESIZER MELODY ENGINE
+var synthGainNode = null;
+
+function initAudioContext() {
+  if (!audioContext) {
+    var AudioContextClass = window.AudioContext || window.webkitAudioContext;
+    if (AudioContextClass) audioContext = new AudioContextClass();
+  }
+  if (audioContext && audioContext.state === 'suspended') {
+    audioContext.resume();
+  }
+}
+
+function startSynthMelody(pageId) {
+  initAudioContext();
+  if (!audioContext) return;
+  stopSynthMelody();
+
+  if (!synthGainNode) {
+    synthGainNode = audioContext.createGain();
+    synthGainNode.gain.value = (parseFloat(document.getElementById('music-vol').value) || 0.5) * 0.15;
+    synthGainNode.connect(audioContext.destination);
+  }
+
+  var cfg = (currentTrackKey === 'situational' && situationalConfig[pageId]) 
+    ? situationalConfig[pageId] 
+    : { notes: [261.63, 293.66, 329.63, 392.00, 440.00, 523.25, 587.33, 659.25], tempo: 480, wave: 'sine' };
+
+  synthInterval = setInterval(function() {
+    if (!isMusicPlaying || (currentTrackKey !== 'synth' && currentTrackKey !== 'situational')) return;
+    try {
+      var osc = audioContext.createOscillator();
+      var noteGain = audioContext.createGain();
+      
+      var freq = cfg.notes[Math.floor(Math.random() * cfg.notes.length)];
+      osc.type = cfg.wave || 'sine';
+      osc.frequency.setValueAtTime(freq, audioContext.currentTime);
+
+      var vol = (parseFloat(document.getElementById('music-vol').value) || 0.5) * 0.12;
+      noteGain.gain.setValueAtTime(0.001, audioContext.currentTime);
+      noteGain.gain.exponentialRampToValueAtTime(vol, audioContext.currentTime + 0.06);
+      noteGain.gain.exponentialRampToValueAtTime(0.0001, audioContext.currentTime + (cfg.tempo > 300 ? 1.1 : 0.45));
+
+      osc.connect(noteGain);
+      noteGain.connect(synthGainNode);
+
+      osc.start();
+      osc.stop(audioContext.currentTime + (cfg.tempo > 300 ? 1.15 : 0.5));
+    } catch(e){}
+  }, cfg.tempo);
+}
+
+function stopSynthMelody() {
+  if (synthInterval) {
+    clearInterval(synthInterval);
+    synthInterval = null;
+  }
+}
+
+// SPECIAL SOUND EFFECTS
+function playChimeSFX() {
+  try {
+    initAudioContext();
+    if (!audioContext) return;
+    var now = audioContext.currentTime;
+    [523.25, 659.25, 783.99, 1046.50].forEach(function(f, i) {
+      var osc = audioContext.createOscillator();
+      var g = audioContext.createGain();
+      osc.type = 'sine';
+      osc.frequency.value = f;
+      g.gain.setValueAtTime(0.001, now + i * 0.08);
+      g.gain.exponentialRampToValueAtTime(0.12, now + i * 0.08 + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.08 + 0.6);
+      osc.connect(g);
+      g.connect(audioContext.destination);
+      osc.start(now + i * 0.08);
+      osc.stop(now + i * 0.08 + 0.65);
+    });
+  } catch(e){}
+}
+
+function playTypewriterSFX() {
+  try {
+    initAudioContext();
+    if (!audioContext) return;
+    var osc = audioContext.createOscillator();
+    var g = audioContext.createGain();
+    osc.type = 'sine';
+    osc.frequency.value = 650 + Math.random() * 250;
+    g.gain.setValueAtTime(0.015, audioContext.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.0001, audioContext.currentTime + 0.07);
+    osc.connect(g);
+    g.connect(audioContext.destination);
+    osc.start();
+    osc.stop(audioContext.currentTime + 0.08);
+  } catch(e){}
+}
+
+// AUTO-START MUSIC ON HARIKA'S FIRST TAP / CLICK
+var autoStartDone = false;
+function autoStartAudioOnFirstInteraction() {
+  if (autoStartDone) return;
+  autoStartDone = true;
+  initAudioContext();
+  playMusic();
+}
+document.addEventListener('pointerdown', autoStartAudioOnFirstInteraction, { once: true });
+document.addEventListener('click', autoStartAudioOnFirstInteraction, { once: true });
+
 // FULLSCREEN LOGIC
 function updateFsIcon(){
   var f=!!document.fullscreenElement;
@@ -685,6 +993,10 @@ function showPage(id){
   if(id==='p4')       initFireworks();
   if(id==='p5')       resetCandles();
   if(id==='p6')       initPoem();
+
+  if(isMusicPlaying && (currentTrackKey === 'situational' || currentTrackKey === 'synth')) {
+    startSynthMelody(id);
+  }
 }
 
 // HARIKA PAGE
@@ -720,6 +1032,7 @@ function moveNoButton(btn){
 
 // YES PAGE (CONFETTI)
 function initYes(){
+  playChimeSFX();
   var cv=document.getElementById('yes-canvas'), ctx=cv.getContext('2d');
   cv.width=window.innerWidth; cv.height=window.innerHeight;
   var colors=['#ff6eb4','#ffd700','#c77dff','#00e676','#ff4081','#40c4ff'], ps=[];
@@ -843,10 +1156,11 @@ PP.prototype.draw=function(){ if(this.life<=0||!p5ctx) return; p5ctx.save(); p5c
 
 function blowCandle(idx){
   if(blownState[idx]) return; blownState[idx]=true; blownCount++;
+  playChimeSFX();
   document.getElementById('flame-'+idx).classList.add('blown-out'); document.getElementById('candle-'+idx).classList.add('blown');
   var r=document.getElementById('flame-'+idx).getBoundingClientRect(); for(var i=0;i<18;i++) p5ps.push(new PP(r.left+r.width/2, r.top+r.height/2, false));
   document.getElementById('blown-num').textContent=blownCount; document.getElementById('progress-fill').style.width=(blownCount/5*100)+'%';
-  if(blownCount===5) setTimeout(function(){ for(var i=0;i<150;i++) p5ps.push(new PP(Math.random()*window.innerWidth, Math.random()*window.innerHeight*.5, true)); document.getElementById('wish-reveal').classList.add('active'); }, 700);
+  if(blownCount===5) setTimeout(function(){ playChimeSFX(); for(var i=0;i<150;i++) p5ps.push(new PP(Math.random()*window.innerWidth, Math.random()*window.innerHeight*.5, true)); document.getElementById('wish-reveal').classList.add('active'); }, 700);
 }
 function blowAll(){ for(var i=0;i<5;i++) if(!blownState[i]) setTimeout(function(idx){ return function(){ blowCandle(idx); }; }(i), i*200); }
 
@@ -880,8 +1194,9 @@ function initPoem(){
   setTimeout(revLine, 800);
 }
 function revLine(){
-  if(pli>=poemLines.length){ var c=document.getElementById('poem-cursor'); if(c) c.style.display='none'; document.getElementById('poem-sign').classList.add('visible'); emojiShower(); return; }
+  if(pli>=poemLines.length){ var c=document.getElementById('poem-cursor'); if(c) c.style.display='none'; document.getElementById('poem-sign').classList.add('visible'); emojiShower(); playChimeSFX(); return; }
   var el=document.getElementById('pl-'+pli); if(el) el.classList.add('visible');
+  if(poemLines[pli].t) playTypewriterSFX();
   var l=poemLines[pli]; pli++;
   setTimeout(revLine, l.c==='space'?250:l.c==='accent'?850:600);
 }
