@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -225,6 +225,7 @@
     </style>
 </head>
 <body>
+<script>/* FS-INLINE */if(sessionStorage.getItem('fs')==='1'&&!document.fullscreenElement){document.documentElement.requestFullscreen().catch(function(){});}</script>
 
 <div class="p6-wrap">
     <!-- Progress (6 steps) -->
@@ -261,8 +262,8 @@
 
         <!-- Nav buttons -->
         <div class="btn-row">
-            <a href="page5.html"><button class="btn-back">← Back</button></a>
-            <a href="index.html"><button class="btn-next">🎉 Play Again!</button></a>
+            <button class="btn-back" onclick="goTo('page5.html')">← Back</button>
+            <button class="btn-next" onclick="goTo('harika.html')">🎉 Play Again!</button>
         </div>
     </div>
 </div>
@@ -361,6 +362,38 @@ window.addEventListener('load', () => {
     buildLines();
     setTimeout(revealNextLine, 900);
 });
+</script>
+
+<!-- ===== FULLSCREEN BUTTON ===== -->
+<button id="fullscreen-btn" title="Toggle Fullscreen" onclick="toggleFullscreen()">
+    <svg id="fs-icon-expand" viewBox="0 0 24 24"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+    <svg id="fs-icon-compress" viewBox="0 0 24 24" style="display:none"><polyline points="4 14 10 14 10 20"/><polyline points="20 10 14 10 14 4"/><line x1="10" y1="14" x2="3" y2="21"/><line x1="21" y1="3" x2="14" y2="10"/></svg>
+</button>
+<script>
+function updateFsIcon() {
+    const isFS = !!document.fullscreenElement;
+    document.getElementById('fs-icon-expand').style.display   = isFS ? 'none' : '';
+    document.getElementById('fs-icon-compress').style.display = isFS ? '' : 'none';
+}
+function toggleFullscreen() {
+    if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(() => {});
+        sessionStorage.setItem('fs', '1');
+    } else {
+        document.exitFullscreen();
+        sessionStorage.setItem('fs', '0');
+    }
+}
+document.addEventListener('fullscreenchange', updateFsIcon);
+// Fullscreen is handled by inline script at top of body
+
+// Navigate while keeping fullscreen active
+function goTo(url) {
+    sessionStorage.setItem('fs', '1');
+    document.documentElement.requestFullscreen()
+        .then(function() { window.location.href = url; })
+        .catch(function() { window.location.href = url; });
+}
 </script>
 </body>
 </html>
