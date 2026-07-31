@@ -732,41 +732,25 @@ body::after {
 </button>
 
 <script>
-// ===== AUTOMATIC SITUATIONAL AUDIO SYSTEM =====
+// ===== CLEAN SINGLE-TRACK AUDIO SYSTEM (NO MIXING) =====
 var audioContext = null;
-var synthInterval = null;
 var isMusicPlaying = true;
-var musicVolume = 0.8;
 
 var bgAudio = new Audio();
 bgAudio.loop = true;
-bgAudio.volume = 0.5;
+bgAudio.volume = 0.55;
 
 var audioTracks = {
-  'harika':   'https://cdn.pixabay.com/download/audio/2022/05/27/audio_1808fbf07a.mp3?filename=sweet-piano-112613.mp3',
-  'no':       'https://cdn.pixabay.com/download/audio/2022/01/18/audio_d0a13f69d2.mp3?filename=funny-chase-10708.mp3',
-  'yes':      'https://cdn.pixabay.com/download/audio/2022/03/15/audio_c8c8a816db.mp3?filename=happy-birthday-10141.mp3',
-  'surprise': 'https://cdn.pixabay.com/download/audio/2022/03/15/audio_c8c8a816db.mp3?filename=happy-birthday-10141.mp3',
-  'p2':       'https://cdn.pixabay.com/download/audio/2022/05/27/audio_1808fbf07a.mp3?filename=sweet-piano-112613.mp3',
-  'p3':       'https://cdn.pixabay.com/download/audio/2022/05/27/audio_1808fbf07a.mp3?filename=sweet-piano-112613.mp3',
-  'p4':       'https://cdn.pixabay.com/download/audio/2022/03/15/audio_c8c8a816db.mp3?filename=happy-birthday-10141.mp3',
-  'p5':       'https://cdn.pixabay.com/download/audio/2022/05/27/audio_1808fbf07a.mp3?filename=sweet-piano-112613.mp3',
-  'p6':       'https://cdn.pixabay.com/download/audio/2022/05/27/audio_1808fbf07a.mp3?filename=sweet-piano-112613.mp3'
+  'harika':   'https://cdn.pixabay.com/audio/2022/05/27/audio_1808fbf07a.mp3',
+  'no':       'https://cdn.pixabay.com/audio/2022/01/18/audio_d0a13f69d2.mp3',
+  'yes':      'https://cdn.pixabay.com/audio/2022/05/27/audio_1808fbf07a.mp3',
+  'surprise': 'https://cdn.pixabay.com/audio/2022/05/27/audio_1808fbf07a.mp3',
+  'p2':       'https://cdn.pixabay.com/audio/2022/05/27/audio_1808fbf07a.mp3',
+  'p3':       'https://cdn.pixabay.com/audio/2022/05/27/audio_1808fbf07a.mp3',
+  'p4':       'https://cdn.pixabay.com/audio/2022/05/27/audio_1808fbf07a.mp3',
+  'p5':       'https://cdn.pixabay.com/audio/2022/05/27/audio_1808fbf07a.mp3',
+  'p6':       'https://cdn.pixabay.com/audio/2022/05/27/audio_1808fbf07a.mp3'
 };
-
-var situationalConfig = {
-  'harika':   { notes: [261.63, 329.63, 392.00, 523.25, 659.25], tempo: 500, wave: 'sine' },
-  'no':       { notes: [196.00, 220.00, 246.94, 261.63, 293.66, 329.63], tempo: 200, wave: 'triangle' },
-  'yes':      { notes: [261.63, 329.63, 392.00, 523.25, 659.25, 783.99, 1046.50], tempo: 240, wave: 'sine' },
-  'surprise': { notes: [261.63, 329.63, 392.00, 523.25, 659.25, 783.99], tempo: 260, wave: 'sine' },
-  'p2':       { notes: [220.00, 261.63, 329.63, 440.00, 523.25], tempo: 450, wave: 'sine' },
-  'p3':       { notes: [261.63, 293.66, 329.63, 392.00, 523.25, 587.33], tempo: 420, wave: 'sine' },
-  'p4':       { notes: [261.63, 329.63, 392.00, 523.25, 659.25, 783.99, 1046.50], tempo: 280, wave: 'triangle' },
-  'p5':       { notes: [329.63, 392.00, 440.00, 523.25, 659.25], tempo: 400, wave: 'sine' },
-  'p6':       { notes: [220.00, 261.63, 293.66, 329.63, 440.00, 523.25], tempo: 500, wave: 'sine' }
-};
-
-var synthGainNode = null;
 
 function initAudioContext() {
   if (!audioContext) {
@@ -780,52 +764,21 @@ function initAudioContext() {
 
 function startSynthMelody(pageId) {
   initAudioContext();
-  if (!audioContext) return;
-  stopSynthMelody();
+  if (!isMusicPlaying) return;
 
-  if (!synthGainNode) {
-    synthGainNode = audioContext.createGain();
-    synthGainNode.gain.value = 0.5;
-    synthGainNode.connect(audioContext.destination);
-  }
-
-  var cfg = situationalConfig[pageId] || situationalConfig['harika'];
-
-  // Switch streaming track if available
-  if (audioTracks[pageId] && bgAudio.src !== audioTracks[pageId]) {
-    bgAudio.src = audioTracks[pageId];
+  var trackUrl = audioTracks[pageId] || audioTracks['harika'];
+  if (bgAudio.src !== trackUrl) {
+    bgAudio.pause();
+    bgAudio.src = trackUrl;
+    bgAudio.currentTime = 0;
+    bgAudio.play().catch(function(){});
+  } else if (bgAudio.paused) {
     bgAudio.play().catch(function(){});
   }
-
-  synthInterval = setInterval(function() {
-    if (!isMusicPlaying) return;
-    try {
-      var osc = audioContext.createOscillator();
-      var noteGain = audioContext.createGain();
-      
-      var freq = cfg.notes[Math.floor(Math.random() * cfg.notes.length)];
-      osc.type = cfg.wave || 'sine';
-      osc.frequency.setValueAtTime(freq, audioContext.currentTime);
-
-      var peakVol = 0.35;
-      noteGain.gain.setValueAtTime(0.001, audioContext.currentTime);
-      noteGain.gain.exponentialRampToValueAtTime(peakVol, audioContext.currentTime + 0.05);
-      noteGain.gain.exponentialRampToValueAtTime(0.0001, audioContext.currentTime + (cfg.tempo > 300 ? 0.9 : 0.35));
-
-      osc.connect(noteGain);
-      noteGain.connect(synthGainNode);
-
-      osc.start();
-      osc.stop(audioContext.currentTime + (cfg.tempo > 300 ? 0.95 : 0.4));
-    } catch(e){}
-  }, cfg.tempo);
 }
 
 function stopSynthMelody() {
-  if (synthInterval) {
-    clearInterval(synthInterval);
-    synthInterval = null;
-  }
+  bgAudio.pause();
 }
 
 function unlockAudioManual() {
@@ -836,13 +789,11 @@ function unlockAudioManual() {
   if (isMusicPlaying) {
     if (txt) txt.textContent = 'Music ON';
     if (ico) ico.textContent = '🎵';
-    bgAudio.play().catch(function(){});
     startSynthMelody(currentPage);
   } else {
     if (txt) txt.textContent = 'Muted';
     if (ico) ico.textContent = '🔇';
     bgAudio.pause();
-    stopSynthMelody();
   }
 }
 
