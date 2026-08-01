@@ -462,17 +462,8 @@ body::after {
 .modal-close-btn { position: absolute; top: 14px; right: 18px; font-size: 1.2rem; color: rgba(255,255,255,.6); cursor: pointer; transition: color .2s; }
 .modal-close-btn:hover { color: #ff6eb4; }
 
-/* ===== SOUND STATUS BADGE (FIXED TOP-LEFT) ===== */
-#sound-indicator {
-  position: fixed; top: 12px; left: 12px; z-index: 1000000;
-  padding: 8px 16px; border-radius: 50px;
-  background: rgba(255,255,255,.14); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
-  border: 1px solid rgba(255,110,180,.5); color: #fff; font-size: 0.8rem; font-weight: 600;
-  cursor: pointer; display: flex; align-items: center; gap: 6px;
-  box-shadow: 0 4px 20px rgba(255,110,180,.3); transition: all .3s ease;
-  animation: fs-pulse 3s ease-in-out infinite;
-}
-#sound-indicator:hover { transform: scale(1.06); background: rgba(255,110,180,.3); color: #ffd700; }
+
+
 
 /* ===== FULLSCREEN BUTTON (FIXED TOP-RIGHT) ===== */
 #fullscreen-btn {
@@ -720,9 +711,11 @@ body::after {
   </div>
 </div>
 
-<!-- ===== SOUND STATUS BADGE ===== -->
-<div id="sound-indicator" onclick="unlockAudioManual()" title="Tap to Toggle Sound">
-  <span id="sound-icon">🎵</span> <span id="sound-text">Music ON</span>
+<!-- Sound toggle (hidden, kept for JS compatibility) -->
+<div id="sound-container" style="display:none">
+  <div id="sound-indicator"></div>
+  <span id="sound-icon"></span><span id="sound-text"></span>
+  <div id="now-playing-badge"><span id="song-title-text"></span></div>
 </div>
 
 <!-- ===== FULLSCREEN TOGGLE BUTTON ===== -->
@@ -732,54 +725,174 @@ body::after {
 </button>
 
 <script>
-// ===== CLEAN SINGLE-TRACK AUDIO SYSTEM (NO MIXING) =====
-var audioContext = null;
+// ===== DEDICATED SOUNDTRACK PLAYERS =====
+// Separate players prevent audio reloading, buffering stutters, or seeking skips!
 var isMusicPlaying = true;
+var currentTrackKey = null;
+var activeAudio = null;
+var targetVolume = 0.55;
 
-var bgAudio = new Audio();
-bgAudio.loop = true;
-bgAudio.volume = 0.55;
-
-var audioTracks = {
-  'harika':   'https://cdn.pixabay.com/audio/2022/05/27/audio_1808fbf07a.mp3',
-  'no':       'https://cdn.pixabay.com/audio/2022/01/18/audio_d0a13f69d2.mp3',
-  'yes':      'https://cdn.pixabay.com/audio/2022/05/27/audio_1808fbf07a.mp3',
-  'surprise': 'https://cdn.pixabay.com/audio/2022/05/27/audio_1808fbf07a.mp3',
-  'p2':       'https://cdn.pixabay.com/audio/2022/05/27/audio_1808fbf07a.mp3',
-  'p3':       'https://cdn.pixabay.com/audio/2022/05/27/audio_1808fbf07a.mp3',
-  'p4':       'https://cdn.pixabay.com/audio/2022/05/27/audio_1808fbf07a.mp3',
-  'p5':       'https://cdn.pixabay.com/audio/2022/05/27/audio_1808fbf07a.mp3',
-  'p6':       'https://cdn.pixabay.com/audio/2022/05/27/audio_1808fbf07a.mp3'
+var audioPlayers = {
+  main: new Audio('mixkit-tears-of-joy-839.mp3'),
+  memories: new Audio('mixkit-classical-vibes-5-688.mp3'),
+  candles: new Audio('mixkit-skyline-601.mp3') // Soft, peaceful starlit music for candle blowing!
 };
 
-function initAudioContext() {
-  if (!audioContext) {
-    var AudioContextClass = window.AudioContext || window.webkitAudioContext;
-    if (AudioContextClass) audioContext = new AudioContextClass();
+// Loop soundtracks continuously
+audioPlayers.main.loop = true;
+audioPlayers.memories.loop = true;
+audioPlayers.candles.loop = true;
+
+// Preload audio files
+audioPlayers.main.preload = 'auto';
+audioPlayers.memories.preload = 'auto';
+audioPlayers.candles.preload = 'auto';
+
+// Map pages to track keys
+var PAGE_TO_TRACK = {
+  harika:   'main',
+  yes:      'main',
+  no:       'main',
+  surprise: 'main',
+  p2:       'main',
+  p3:       'memories', // Memories Page
+  p4:       'memories', // Before Candles Page: Keeps the SAME Memories music uninterrupted!
+  p5:       'candles',  // Entered Candles Page: Soft peaceful starlit music!
+  p6:       'main'      // Poem Page: Keeps main music playing!
+};
+
+// Target volumes per player (candles page plays at soft low background volume)
+var TARGET_VOLUMES = {
+  main: 0.55,
+  memories: 0.55,
+  candles: 0.22 // Low, peaceful volume for candle blowing!
+};
+
+// Track start offsets to hit the main melody right away on fresh start
+var TRACK_OFFSETS = {
+  memories: 4.5,
+  main: 0,
+  candles: 0
+};
+
+// Global fade intervals tracking to avoid overlapping fades
+var fadeIntervals = {};
+
+// Equal-power smooth crossfade between audio players
+function fadePlayer(playerKey, fromVol, toVol, duration, onComplete) {
+  var player = audioPlayers[playerKey];
+  if (!player) return;
+
+  if (fadeIntervals[playerKey]) {
+    clearInterval(fadeIntervals[playerKey]);
   }
-  if (audioContext && audioContext.state === 'suspended') {
-    audioContext.resume();
-  }
+
+  var steps = 45;
+  var stepTime = duration / steps;
+  var stepCount = 0;
+  player.volume = Math.max(0, Math.min(1, fromVol));
+
+  fadeIntervals[playerKey] = setInterval(function() {
+    stepCount++;
+    var progress = stepCount / steps;
+    // Smooth sinusoidal S-curve for ultra-natural crossfading
+    var easeProgress = 0.5 - Math.cos(progress * Math.PI) / 2;
+    var currentVol = fromVol + (toVol - fromVol) * easeProgress;
+    
+    player.volume = Math.max(0, Math.min(1, currentVol));
+
+    if (stepCount >= steps) {
+      clearInterval(fadeIntervals[playerKey]);
+      fadeIntervals[playerKey] = null;
+      player.volume = Math.max(0, Math.min(1, toVol));
+      if (onComplete) onComplete();
+    }
+  }, stepTime);
 }
 
 function startSynthMelody(pageId) {
-  initAudioContext();
   if (!isMusicPlaying) return;
 
-  var trackUrl = audioTracks[pageId] || audioTracks['harika'];
-  if (bgAudio.src !== trackUrl) {
-    bgAudio.pause();
-    bgAudio.src = trackUrl;
-    bgAudio.currentTime = 0;
-    bgAudio.play().catch(function(){});
-  } else if (bgAudio.paused) {
-    bgAudio.play().catch(function(){});
+  var targetKey = PAGE_TO_TRACK[pageId] || 'main';
+
+  // If the target track is already playing smoothly, do nothing! (Zero interruption)
+  if (currentTrackKey === targetKey && activeAudio && !activeAudio.paused) return;
+
+  var oldKey = currentTrackKey;
+  var oldPlayer = activeAudio;
+  var newPlayer = audioPlayers[targetKey];
+  var desiredVol = TARGET_VOLUMES[targetKey] || targetVolume;
+
+  currentTrackKey = targetKey;
+  activeAudio = newPlayer;
+
+  // Prepare new player if not playing
+  if (newPlayer.paused) {
+    if (newPlayer.currentTime === 0 && TRACK_OFFSETS[targetKey]) {
+      newPlayer.currentTime = TRACK_OFFSETS[targetKey];
+    }
+    newPlayer.volume = 0;
+    var playPromise = newPlayer.play();
+    if (playPromise) {
+      playPromise.catch(function(e) {
+        console.log("Audio waiting for user gesture...");
+      });
+    }
   }
+
+  // Crossfade: Fade out old player, fade in new player
+  if (oldPlayer && oldKey && oldKey !== targetKey) {
+    fadePlayer(oldKey, oldPlayer.volume, 0, 1800, function() {
+      oldPlayer.pause();
+    });
+  }
+
+  fadePlayer(targetKey, newPlayer.volume, desiredVol, 1800);
+}
+
+// Function to play first music skipped 15 seconds ahead (called after all candles blown)
+function playFirstMusicSkipped() {
+  if (!isMusicPlaying) return;
+
+  // Fade out candles and memories tracks smoothly over 600ms
+  ['candles', 'memories'].forEach(function(k) {
+    if (audioPlayers[k] && !audioPlayers[k].paused) {
+      fadePlayer(k, audioPlayers[k].volume, 0, 600, function() {
+        audioPlayers[k].pause();
+      });
+    }
+  });
+
+  var mainPlayer = audioPlayers.main;
+  currentTrackKey = 'main';
+  activeAudio = mainPlayer;
+
+  // Skip 15 seconds ahead to hit the energetic celebratory chorus!
+  mainPlayer.currentTime = 15.0;
+  mainPlayer.volume = 0;
+
+  var playPromise = mainPlayer.play();
+  if (playPromise) {
+    playPromise.catch(function(e) {});
+  }
+  fadePlayer('main', 0, TARGET_VOLUMES.main, 1200);
 }
 
 function stopSynthMelody() {
-  bgAudio.pause();
+  if (currentTrackKey && activeAudio) {
+    var k = currentTrackKey;
+    var a = activeAudio;
+    currentTrackKey = null;
+    fadePlayer(k, a.volume, 0, 600, function() {
+      a.pause();
+    });
+  }
 }
+
+function initAudioContext() {
+  // Maintained for compatibility
+}
+
 
 function unlockAudioManual() {
   initAudioContext();
@@ -790,10 +903,44 @@ function unlockAudioManual() {
     if (txt) txt.textContent = 'Music ON';
     if (ico) ico.textContent = '🎵';
     startSynthMelody(currentPage);
+    spawnFloatingMusicNotes();
   } else {
     if (txt) txt.textContent = 'Muted';
     if (ico) ico.textContent = '🔇';
-    bgAudio.pause();
+    stopSynthMelody();
+  }
+}
+
+function cycleMusicMode() {
+  initAudioContext();
+  isMusicPlaying = true;
+  var txt = document.getElementById('sound-text');
+  var ico = document.getElementById('sound-icon');
+  if (txt) txt.textContent = 'Music ON';
+  if (ico) ico.textContent = '🎵';
+  startSynthMelody(currentPage);
+  spawnFloatingMusicNotes();
+}
+
+function spawnFloatingMusicNotes() {
+  var notes = ['🎵', '🎶', '✨', '🎼', '💫'];
+  var badge = document.getElementById('sound-indicator');
+  if (!badge) return;
+  var rect = badge.getBoundingClientRect();
+  for (var i = 0; i < 6; i++) {
+    (function(delay){
+      setTimeout(function(){
+        var el = document.createElement('span');
+        el.className = 'emoji-float';
+        el.textContent = notes[Math.floor(Math.random()*notes.length)];
+        el.style.left = (rect.left + Math.random()*40) + 'px';
+        el.style.top = (rect.top - 10) + 'px';
+        el.style.fontSize = (Math.random()*0.8 + 0.8) + 'rem';
+        el.style.animationDuration = '1.8s';
+        document.body.appendChild(el);
+        setTimeout(function(){ el.remove(); }, 1800);
+      }, delay);
+    })(i * 120);
   }
 }
 
@@ -808,18 +955,18 @@ function playChimeSFX() {
     initAudioContext();
     if (!audioContext) return;
     var now = audioContext.currentTime;
-    [523.25, 659.25, 783.99, 1046.50].forEach(function(f, i) {
+    [523.25, 659.25, 783.99, 1046.50, 1318.51].forEach(function(f, i) {
       var osc = audioContext.createOscillator();
       var g = audioContext.createGain();
       osc.type = 'sine';
       osc.frequency.value = f;
-      g.gain.setValueAtTime(0.001, now + i * 0.08);
-      g.gain.exponentialRampToValueAtTime(0.12, now + i * 0.08 + 0.02);
-      g.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.08 + 0.6);
+      g.gain.setValueAtTime(0.001, now + i * 0.07);
+      g.gain.exponentialRampToValueAtTime(0.14, now + i * 0.07 + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.07 + 0.7);
       osc.connect(g);
-      g.connect(audioContext.destination);
-      osc.start(now + i * 0.08);
-      osc.stop(now + i * 0.08 + 0.65);
+      g.connect(masterFilter || audioContext.destination);
+      osc.start(now + i * 0.07);
+      osc.stop(now + i * 0.07 + 0.75);
     });
   } catch(e){}
 }
@@ -831,13 +978,13 @@ function playTypewriterSFX() {
     var osc = audioContext.createOscillator();
     var g = audioContext.createGain();
     osc.type = 'sine';
-    osc.frequency.value = 650 + Math.random() * 250;
+    osc.frequency.value = 700 + Math.random() * 200;
     g.gain.setValueAtTime(0.015, audioContext.currentTime);
-    g.gain.exponentialRampToValueAtTime(0.0001, audioContext.currentTime + 0.07);
+    g.gain.exponentialRampToValueAtTime(0.0001, audioContext.currentTime + 0.06);
     osc.connect(g);
-    g.connect(audioContext.destination);
+    g.connect(masterFilter || audioContext.destination);
     osc.start();
-    osc.stop(audioContext.currentTime + 0.08);
+    osc.stop(audioContext.currentTime + 0.07);
   } catch(e){}
 }
 
@@ -859,13 +1006,13 @@ function playBoingSFX() {
     var osc = audioContext.createOscillator();
     var g = audioContext.createGain();
     osc.type = 'triangle';
-    osc.frequency.setValueAtTime(150, now);
-    osc.frequency.exponentialRampToValueAtTime(550, now + 0.18);
-    osc.frequency.exponentialRampToValueAtTime(300, now + 0.35);
-    g.gain.setValueAtTime(0.25, now);
+    osc.frequency.setValueAtTime(160, now);
+    osc.frequency.exponentialRampToValueAtTime(600, now + 0.18);
+    osc.frequency.exponentialRampToValueAtTime(320, now + 0.35);
+    g.gain.setValueAtTime(0.22, now);
     g.gain.exponentialRampToValueAtTime(0.0001, now + 0.38);
     osc.connect(g);
-    g.connect(audioContext.destination);
+    g.connect(masterFilter || audioContext.destination);
     osc.start(now);
     osc.stop(now + 0.4);
   } catch(e){}
@@ -878,15 +1025,15 @@ function playCameraShutterSFX() {
     var now = audioContext.currentTime;
     var osc = audioContext.createOscillator();
     var g = audioContext.createGain();
-    osc.type = 'square';
-    osc.frequency.setValueAtTime(800, now);
-    osc.frequency.setValueAtTime(400, now + 0.05);
-    g.gain.setValueAtTime(0.3, now);
-    g.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(900, now);
+    osc.frequency.setValueAtTime(450, now + 0.04);
+    g.gain.setValueAtTime(0.2, now);
+    g.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
     osc.connect(g);
-    g.connect(audioContext.destination);
+    g.connect(masterFilter || audioContext.destination);
     osc.start(now);
-    osc.stop(now + 0.13);
+    osc.stop(now + 0.11);
   } catch(e){}
 }
 
@@ -899,7 +1046,6 @@ function autoStartAudioOnFirstInteraction() {
   if (audioContext && audioContext.state === 'suspended') {
     audioContext.resume();
   }
-  bgAudio.play().catch(function(){});
   startSynthMelody(currentPage);
 }
 ['pointerdown', 'touchstart', 'click', 'mousedown', 'keydown'].forEach(function(evt) {
@@ -1104,7 +1250,12 @@ function blowCandle(idx){
   document.getElementById('flame-'+idx).classList.add('blown-out'); document.getElementById('candle-'+idx).classList.add('blown');
   var r=document.getElementById('flame-'+idx).getBoundingClientRect(); for(var i=0;i<18;i++) p5ps.push(new PP(r.left+r.width/2, r.top+r.height/2, false));
   document.getElementById('blown-num').textContent=blownCount; document.getElementById('progress-fill').style.width=(blownCount/5*100)+'%';
-  if(blownCount===5) setTimeout(function(){ playChimeSFX(); for(var i=0;i<150;i++) p5ps.push(new PP(Math.random()*window.innerWidth, Math.random()*window.innerHeight*.5, true)); document.getElementById('wish-reveal').classList.add('active'); }, 700);
+  if(blownCount===5) setTimeout(function(){
+    playChimeSFX();
+    playFirstMusicSkipped(); // Starts first music skipped 15s ahead to chorus!
+    for(var i=0;i<150;i++) p5ps.push(new PP(Math.random()*window.innerWidth, Math.random()*window.innerHeight*.5, true));
+    document.getElementById('wish-reveal').classList.add('active');
+  }, 700);
 }
 function blowAll(){ for(var i=0;i<5;i++) if(!blownState[i]) setTimeout(function(idx){ return function(){ blowCandle(idx); }; }(i), i*200); }
 
